@@ -1,0 +1,11 @@
+[project]
+name = "todotoday"
+version = "0.1.0"
+dependenceis = []
+
+[project.scripts]
+todotoday = "todotoday.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-baced = ["setuptools.build_meta"]
