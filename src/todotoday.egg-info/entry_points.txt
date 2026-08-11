@@ -1,0 +1,2 @@
+[console_scripts]
+todotoday = todotoday.cli:main

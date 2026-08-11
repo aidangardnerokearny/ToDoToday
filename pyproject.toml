@@ -1,7 +1,7 @@
 [project]
 name = "todotoday"
 version = "0.1.0"
-dependenceis = []
+dependencies = []
 
 [project.scripts]
 todotoday = "todotoday.cli:main"

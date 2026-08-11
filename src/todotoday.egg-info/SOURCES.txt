@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+src/todotoday/__init_.py
+src/todotoday/cli.py
+src/todotoday.egg-info/PKG-INFO
+src/todotoday.egg-info/SOURCES.txt
+src/todotoday.egg-info/dependency_links.txt
+src/todotoday.egg-info/entry_points.txt
+src/todotoday.egg-info/top_level.txt
