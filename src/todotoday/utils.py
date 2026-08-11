@@ -1,0 +1,2 @@
+def output(list):
+	pass
