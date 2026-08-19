@@ -1,11 +1,15 @@
 [project]
 name = "todotoday"
 version = "0.1.0"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = ["rich", "python-dateutil"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [project.scripts]
 todotoday = "todotoday.cli:main"
 
 [build-system]
 requires = ["setuptools>=61.0"]
-build-baced = ["setuptools.build_meta"]
+build-backend = "setuptools.build_meta"

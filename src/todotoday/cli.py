@@ -1,34 +1,24 @@
-'''
-The list objects contain individual elements
-'''
-class list:
-    # create an empty list
-    def __init__(self, name):
-        self.name = name
-        self.contents = []
+import sys
+from pathlib import Path
 
-    def print_list_content(self):
-        print(self.contents[0].data)
-
-    def add_item(self, item):
-        self.contents.append(item)
+from todotoday import storage
+from todotoday.args import build_parser
 
 
-class item:
-    def __init__(self, **kwargs):
-        self.data = kwargs
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    args.store_path = (
+        Path(args.store_path) if args.store_path else storage.default_store_path()
+    )
+    try:
+        return args.func(args)
+    except storage.StoreError as exc:
+        from rich.console import Console
+
+        Console().print(f"[red]{exc}[/red]")
+        return 1
 
 
-    def edit_item(self, **kwargs):
-        self.data.update(kwargs)
-
-
-def main():
-    testlist = list("Test List!")
-    todo_item = item(name="test", content="test content")
-    print(todo_item.data)
-    testlist.add_item(todo_item)
-    testlist.print_list_content()
-    todo_item.edit_item(update="Update")
-    testlist.print_list_content()
-
+if __name__ == "__main__":
+    sys.exit(main())
