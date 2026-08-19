@@ -1,6 +1,5 @@
 import argparse
 
-from todotoday import storage
 from todotoday.commands.add import cmd_add
 from todotoday.commands.ls import cmd_ls
 from todotoday.commands.lists import cmd_lists

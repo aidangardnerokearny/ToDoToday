@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from todotoday import storage
 
 
@@ -49,3 +47,11 @@ def test_default_store_path_honors_xdg(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     p = storage.default_store_path()
     assert p == tmp_path / "todotoday" / "todo.json"
+
+
+def test_load_invalid_json_raises_storeerror(tmp_store):
+    tmp_store.write_text("{ this is not valid json", encoding="utf-8")
+    import pytest
+
+    with pytest.raises(storage.StoreError):
+        storage.load(tmp_store)

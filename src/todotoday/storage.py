@@ -3,6 +3,10 @@ import os
 from pathlib import Path
 
 
+class StoreError(Exception):
+    """Raised when the store file exists but cannot be read as valid JSON."""
+
+
 def default_store_path() -> Path:
     xdg = os.environ.get("XDG_DATA_HOME")
     base = Path(xdg) if xdg else Path.home() / ".local" / "share"
@@ -12,8 +16,14 @@ def default_store_path() -> Path:
 def load(path: Path) -> dict:
     if not path.exists():
         return {"next_id": 1, "items": []}
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError as exc:
+        raise StoreError(
+            f"Store file at {path} is not valid JSON. "
+            "Fix or remove it, then try again."
+        ) from exc
 
 
 def save(path: Path, store: dict) -> None:
