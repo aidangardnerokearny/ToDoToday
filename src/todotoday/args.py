@@ -1,7 +1,10 @@
-import argsparse
+import argparse
+from todotoday.commands.add import cmd_add
+from todotoday.commands.done import cmd_done
+
 
 def build_parser():
-    parser = argsparse.ArgumentParser(prog="todotoday")
+    parser = argparse.ArgumentParser(prog="todotoday")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     add_parser = subparsers.add_parser("add", help="Add a new item")
