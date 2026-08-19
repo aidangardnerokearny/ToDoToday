@@ -89,3 +89,40 @@ def test_rm_deletes(tmp_store):
 
 def test_rm_unknown_id_errors(tmp_store):
     assert cmd_rm(Namespace(store_path=tmp_store, id=99)) == 1
+
+
+def test_today_filters_and_sorts(tmp_store, monkeypatch):
+    from datetime import date, timedelta
+
+    from todotoday import storage
+    from todotoday.commands import today as today_mod
+
+    today = date.today()
+    yesterday = (today - timedelta(days=1)).isoformat()
+    todate = today.isoformat()
+    tomorrow = (today + timedelta(days=1)).isoformat()
+
+    store = {"next_id": 1, "items": []}
+    storage.add_item(store, name="overdue-b", list="bwork", type="task", due=yesterday, desc="")  # id 1
+    storage.add_item(store, name="overdue-a", list="awork", type="task", due=yesterday, desc="")  # id 2
+    storage.add_item(store, name="due-today", list="zwork", type="task", due=todate, desc="")      # id 3
+    storage.add_item(store, name="future", list="inbox", type="task", due=tomorrow, desc="")        # id 4 (excluded)
+    storage.add_item(store, name="no-due", list="inbox", type="task", due=None, desc="")            # id 5 (excluded)
+    done = storage.add_item(store, name="done-overdue", list="inbox", type="task", due=yesterday, desc="")  # id 6
+    done["done"] = True  # excluded
+    storage.save(tmp_store, store)
+
+    captured = {}
+
+    def fake_render_today(items, *, today):
+        captured["items"] = items
+        captured["today"] = today
+
+    monkeypatch.setattr(today_mod.render, "render_today", fake_render_today)
+
+    rc = cmd_today(Namespace(store_path=tmp_store))
+    assert rc == 0
+    # future (4), no-due (5), and done (6) excluded; overdue+today kept,
+    # sorted by (due, list): awork(2) before bwork(1) on same due, then due-today(3)
+    assert [i["id"] for i in captured["items"]] == [2, 1, 3]
+    assert captured["today"] == todate
